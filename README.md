@@ -1,0 +1,2 @@
+# AfriTranslate
+Multilingual Translator
