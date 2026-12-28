@@ -1,0 +1,14 @@
+# Shared workspace and integration notes
+
+The public Space source tree at f15d866625d645997b869913a5b7e3863bd57c35 and both workspace pages were inspected on December 28, 2026. Hugging Face displayed Running. The exact running container revision was not independently matched to the tree. Stage 19 reads the source metadata again, records runtime revision when available and checks anchor text before generating an overlay.
+
+- The host is FastAPI with WSGI Flask at /api, Raymuz Gradio at /raymuz, a separate /english Gradio app and NLL at /. The patch inserts a named mount before the root Gradio app. It preserves host Flask and English paths and both existing UI modules.
+- The NLL editor uses an Original text field and file drop zone. Studio accepts PDF or DOCX manuscripts. A scoped response middleware attaches a same-origin script to the two HTML landing pages to extend their Application workspaces navigation. The browser transfers text or supported files between all three pages. Explicit import is required before insertion. The destination's upload handler can receive the imported document. Existing Gradio widgets and host styles remain in place.
+- The Studio corporate theme defines navy #102b4b, blue #173b63, accent blue #245f91, gold #d9a441, teal #0f766e, canvas #e9f1f8 and ink #19354c. The translator uses these tokens and the existing hero and navigation proportions.
+- The Docker base is Python 3.11 slim bookworm, port 7860 with one Uvicorn worker. The overlay preserves the host build and health check and adds OCR packs and native tokenizer dependencies. Confirm image size, Tesseract language availability, total memory and dependency resolution during a separate staging build.
+- GitHub main was inspected at 820f2e15565ee78ba1c4bce98887fdb036efe1d0 with README and Apache 2.0 LICENSE. Preserve that repository history.
+- The R5 and R6 changes did not replace G52. Stage 15 combined functional coverage is inherited from two versions. These historical checks do not certify the new adapters or 420 experimental pivot paths. Run the new integration tests only when the candidate changes.
+
+## Checks performed during preparation
+
+The local API tests used mock translations. They checked request controls, protection, DOCX output, mount isolation and the 462 distinct route plans. Browser tests used a simulated host matching the observed navigation and file widgets. A synthetic CPU model exercised the real loader, direct and pivot paths. These checks cannot establish production translation quality or live Gradio event compatibility. In particular, confirm that the editor imports into its actual text field and the Studio uploads a real manuscript in a private staging revision. Check browser session storage restrictions and any HTML security policy. Verify the machine and text controls do not send a draft to any external provider without explicit action.

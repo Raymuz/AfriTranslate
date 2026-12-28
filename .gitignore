@@ -1,0 +1,9 @@
+.env*
+__pycache__/
+*.pt
+*.safetensors
+*.bin
+*.zip
+model_manifest.json
+private/
+releases/

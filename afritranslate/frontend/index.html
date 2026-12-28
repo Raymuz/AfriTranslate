@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AfriTranslate · Raymuz</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="wrap">
+<nav aria-label="Application workspaces"><a href="/">NLL Editor</a><a href="/raymuz/">Raymuz Academic Studio</a><a href="/afritranslate/" aria-current="page">AfriTranslate</a></nav>
+<header><div class="eyebrow">Raymuz · Translation workspace</div>
+<h1>Afri<span>Translate</span></h1>
+<p>Translate text, documents and scanned pages in one place.</p></header>
+<section class="card">
+<div class="bar">
+<div class="tabs"><button id="text" aria-pressed="true" data-icon="type">Text</button><button id="doc" aria-pressed="false" data-icon="file">Document</button></div>
+<div id="route"></div><button id="reset" data-icon="clear">Clear</button></div>
+<div class="languages">
+<button class="picker" id="src" aria-haspopup="dialog"></button><button id="swap" data-icon="swap" title="Swap languages" aria-label="Swap languages"></button><button class="picker" id="tgt" aria-haspopup="dialog"></button>
+</div>
+<div class="panels">
+<div class="pane">
+<textarea id="source" dir="auto" aria-label="Source text" placeholder="Type or paste your text here…" maxlength="8000"></textarea>
+<div id="drop" hidden><button id="upload" data-icon="upload">Choose a file</button><strong id="filename">or drop a document or image here</strong><small>PDF, DOCX, PPTX, TXT or image · 2 MB · up to 10 PDF pages</small><input type="file" id="file" accept=".txt,.pdf,.docx,.pptx,.jpg,.jpeg,.webp,.png,.tiff,.tif,.bmp" hidden></div>
+<div class="tools"><button id="paste" data-icon="paste">Paste</button><span id="count">0 / 8,000</span><button class="primary" data-icon="next" id="go">Translate</button></div>
+</div>
+<div class="pane target">
+<textarea readonly dir="auto" id="output" placeholder="Your translation will appear here…" aria-label="Translated text"></textarea>
+<div class="tools right">
+<button id="listen" data-icon="speaker" disabled>Listen</button><button id="copy" data-icon="copy" disabled>Copy</button>
+<button id="export" data-icon="download" disabled>Export</button>
+<button id="send" data-icon="share" disabled>Send to</button></div>
+</div></div>
+<div class="status"><span data-icon="shield" id="note" role="status" aria-live="polite">Numbers, citations and identifiers are checked during translation.</span><button id="review" data-icon="check" disabled>Review</button></div>
+</section>
+<div class="foot"><span>AfriTranslate · Native multilingual model</span><span id="mode">Review translations before use</span></div>
+<dialog id="modal" aria-labelledby="heading"><div class="top"><strong id="heading"></strong><button aria-label="Close" id="close" data-icon="x"></button></div>
+<div id="contents"></div></dialog>
+</main>
+<script src="app.js"></script>
+</body></html>

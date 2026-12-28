@@ -1,0 +1,84 @@
+name: AfriTranslate candidate builds
+on:
+  push:
+    branches: [afritranslate-stage19-2-862346d0]
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [github, space]
+    steps:
+      - name: Build and check candidate locally without publishing
+        env:
+          TARGET: ${{ matrix.target }}
+        shell: python
+        run: |
+          # Only public source files enter this runner. No secrets, training or image upload.
+          from pathlib import Path
+          import hashlib,concurrent.futures,urllib.request,json,subprocess,time,os,shutil
+          def run(*args):return subprocess.check_output(args,text=True).strip()
+          def fetch(url):
+              for i in range(4):
+                  try:
+                      with urllib.request.urlopen(url,timeout=150) as r:return r.read()
+                  except Exception:
+                      if i==3:raise
+                      time.sleep(3*(1+i))
+          def obtain_host(item):
+              k,h=item
+              if k.startswith('tests/') or k in ['.gitattributes','.gitignore'] or k.endswith(('.md','.ps1','.sh')):return
+              assert not Path(k).is_absolute() and '..' not in Path(k).parts
+              b=fetch('https://huggingface.co/spaces/raymuz/NLLUniversalProfessionalEditor/resolve/'+revision+'/'+k)
+              if len(h)==64:assert hashlib.sha256(b).hexdigest()==h,k
+              else:assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==h,k
+              p=Path('space')/k
+              p.parent.mkdir(parents=True,exist_ok=True)
+              p.write_bytes(b)
+          def smoke(name,paths):
+              subprocess.run(['docker','build','-t',name,name],check=True)
+              cid=run('docker','run','--rm','-d','-p','127.0.0.1:17860:7860','-e','GRADIO_ANALYTICS_ENABLED=False','-e','HF_HUB_OFFLINE=1',name)
+              try:
+                  for _ in range(100):
+                      try:
+                          with urllib.request.urlopen('http://127.0.0.1:17860'+paths[0],timeout=5) as r:assert r.status==200
+                          break
+                      except Exception:time.sleep(3)
+                  else:raise RuntimeError('Startup failed')
+                  for p in paths:
+                      with urllib.request.urlopen('http://127.0.0.1:17860'+p,timeout=45) as r:
+                          b=r.read()
+                          assert r.status==200
+                          if p in ('/','/raymuz/'):assert b'/afritranslate/bridge.js' in b
+                          if p.endswith('languages'):assert len(json.loads(b)['direct'])==42
+                          if p=='/health':assert json.loads(b)['raymuz_g81220_libreoffice']
+                          if p=='/api/health':assert json.loads(b)['parser_ready']
+                          print(name,p,r.status,flush=True)
+                  print(run('docker','exec',cid,'tesseract','--list-langs'))
+              except Exception:
+                  subprocess.call(['docker','logs','--tail','75',cid])
+                  raise
+              finally:subprocess.call(['docker','stop',cid])
+          paths=['/afritranslate/api/health','/afritranslate/flask/health','/afritranslate/','/afritranslate/api/v1/languages']
+          if os.environ['TARGET']=='github':
+              subprocess.run(['git','init','-q','github'],check=True)
+              subprocess.run(['git','-C','github','fetch','-q','--depth=1','https://github.com/Raymuz/AfriTranslate.git',os.environ['GITHUB_SHA']],check=True)
+              subprocess.run(['git','-C','github','checkout','-q','--detach','FETCH_HEAD'],check=True)
+              assert run('git','-C','github','rev-parse','HEAD')==os.environ['GITHUB_SHA']
+              shutil.rmtree('github/.git')
+              shutil.rmtree('github/.github')
+              subprocess.run(['git','init','-q','github'],check=True)
+              subprocess.run(['git','-C','github','add','-f','.'],check=True)
+              assert run('git','-C','github','write-tree')=='711c6034be7192d1bf087917bcff9e78ef984728'
+              shutil.rmtree('github/.git')
+              smoke('github',paths)
+          else:
+              revision='3da73ffb1f26c6c2a891f60a8ef0d6338405d470'
+              tree=json.loads(fetch('https://huggingface.co/api/spaces/raymuz/NLLUniversalProfessionalEditor/tree/'+revision+'?recursive=true'))
+              files={x['path']:x.get('lfs',{}).get('oid',x['oid']) for x in tree if x['type']=='file'}
+              assert hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()=='1e07397513889a3ec292405fab5f366ce95261f5e95afd5a1100521602bf2c09'
+              with concurrent.futures.ThreadPoolExecutor(5) as pool:list(pool.map(obtain_host,files.items()))
+              smoke('space',['/health','/api/health','/','/raymuz/','/english/']+paths)

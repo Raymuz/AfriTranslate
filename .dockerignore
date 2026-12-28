@@ -1,0 +1,7 @@
+**
+!afritranslate
+!afritranslate/**
+!requirements.txt
+**/*.pt
+**/__pycache__
+**/.env
