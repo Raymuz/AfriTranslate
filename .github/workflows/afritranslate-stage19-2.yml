@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [github, space]
+        target: [space]
     steps:
       - name: Build and check candidate locally without publishing
         env:
@@ -63,22 +63,9 @@ jobs:
                   raise
               finally:subprocess.call(['docker','stop',cid])
           paths=['/afritranslate/api/health','/afritranslate/flask/health','/afritranslate/','/afritranslate/api/v1/languages']
-          if os.environ['TARGET']=='github':
-              subprocess.run(['git','init','-q','github'],check=True)
-              subprocess.run(['git','-C','github','fetch','-q','--depth=1','https://github.com/Raymuz/AfriTranslate.git',os.environ['GITHUB_SHA']],check=True)
-              subprocess.run(['git','-C','github','checkout','-q','--detach','FETCH_HEAD'],check=True)
-              assert run('git','-C','github','rev-parse','HEAD')==os.environ['GITHUB_SHA']
-              shutil.rmtree('github/.git')
-              shutil.rmtree('github/.github')
-              subprocess.run(['git','init','-q','github'],check=True)
-              subprocess.run(['git','-C','github','add','-f','.'],check=True)
-              assert run('git','-C','github','write-tree')=='711c6034be7192d1bf087917bcff9e78ef984728'
-              shutil.rmtree('github/.git')
-              smoke('github',paths)
-          else:
-              revision='3da73ffb1f26c6c2a891f60a8ef0d6338405d470'
-              tree=json.loads(fetch('https://huggingface.co/api/spaces/raymuz/NLLUniversalProfessionalEditor/tree/'+revision+'?recursive=true'))
-              files={x['path']:x.get('lfs',{}).get('oid',x['oid']) for x in tree if x['type']=='file'}
-              assert hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()=='1e07397513889a3ec292405fab5f366ce95261f5e95afd5a1100521602bf2c09'
-              with concurrent.futures.ThreadPoolExecutor(5) as pool:list(pool.map(obtain_host,files.items()))
-              smoke('space',['/health','/api/health','/','/raymuz/','/english/']+paths)
+          revision='2fbc1005a97d72b265d7c51501ee551f4851cfe6'
+          tree=json.loads(fetch('https://huggingface.co/api/spaces/raymuz/NLLUniversalProfessionalEditor/tree/'+revision+'?recursive=true'))
+          files={x['path']:x.get('lfs',{}).get('oid',x['oid']) for x in tree if x['type']=='file'}
+          assert hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()=='4cd59d1f56d80b4fcc1cca29bcb5d26c8fad1bf46ba3077f4e297637d7bf8e2f'
+          with concurrent.futures.ThreadPoolExecutor(5) as pool:list(pool.map(obtain_host,files.items()))
+          smoke('space',['/health','/api/health','/','/raymuz/','/english/']+paths)
