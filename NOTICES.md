@@ -1,0 +1,3 @@
+The source repository carries Apache License 2.0. The world graphic is drawn from countryinfo data. Its MIT notice accompanies the package. Preserve all applicable upstream notices.
+
+G52 weights, tokenizer, routing, dictionaries, original datasets and validation texts are separate private artifacts. Source licensing does not establish distribution rights for those assets. Verify rights and attribution before release. Review PyMuPDF's applicable license, including AGPL or commercial terms, and the licenses for Torch, Hugging Face Tokenizers, FastAPI, Flask, Pillow, python-docx, python-pptx, Tesseract and each language pack before distribution. This package does not grant additional rights or certify translation quality.

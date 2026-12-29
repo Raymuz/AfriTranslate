@@ -1,0 +1,7 @@
+# Release and rollback
+
+Keep GitHub and Space changes in separate candidate branches. Check that each branch parent matches the verified upstream revision before merging. Never replace the Space root with the standalone GitHub Dockerfile. Overlay the reviewed files only. Keep production source and runtime revision, dependencies, initial navigation, and deployment settings recorded in private storage. Preserve the old private model revision.
+
+Before release, test the existing editor edit and export path, the Academic Studio manuscript and presentation paths, the existing English page, Flask API, host health, translator health and readiness, language swaps, direct and English-mediated paths, protected values, OCR, editable files, and draft transfers on the exact build. Compare translation quality against G52 with independent, licensed examples. Only promote approved routes.
+
+For a failed build, memory exhaustion, broken workspace, incorrect transfer, loss of protected values, or a regression, stop promotion. Revert only the translator integration commit on the Space. Restore the previous Dockerfile, requirements, entry point and model settings, keeping subsequent unrelated edits. If the prior head still matches, use the private rollback copies for comparison. Revert the source release separately on GitHub if needed. Never force-reset shared history. Verify that the running revision is the intended rollback, then test /health, /, /raymuz/, /english and /api with the original checks. Preserve reports and affected revision IDs without customer content.
