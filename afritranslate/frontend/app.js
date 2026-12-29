@@ -8,15 +8,16 @@ document.querySelectorAll('[data-icon]').forEach(e=>e.prepend(icon(e.dataset.ico
 const preview=location.protocol==='file:'||!!window.AF_PREVIEW, box=$('contents'),source=$('source'),out=$('output'),key='afri.transfer.v1';
 let a='en',b='es',langs={},catalog=[],documentMode=false,file=null,result=null,busy=false,speaking=false,access='';
 function feedback(r){
+ const via=r.experimental?'Translated via English (experimental). ':'';
  const flags=r.qa?.meaning_warnings||[];
- const prefix=({phrase_memory:'Matched local phrases.',mixed:'Local phrases and G52.',native:r.experimental?'G52 via English.':'G52 translation.',protected_only:'Protected content retained.'})[r.method]||'';
- if(flags.includes('CHECK_NEGATION'))return 'A negative may have been added or lost. Check the meaning carefully.';
- if(flags.length)return 'Possible omission, repetition or copied text. Check the meaning before use.';
- if(r.method==='native'||r.method==='mixed')return prefix+' Draft only. The meaning may be wrong.';
- return prefix+' '+(r.method==='phrase_memory'?'Check context and formality.':'Meaning has not been verified. Please review.');
+ if(flags.includes('CHECK_NEGATION'))return via+'A negative may have been added or lost. Check the meaning carefully.';
+ if(flags.length)return via+'Possible omission, repetition or copied text. Check the meaning before use.';
+ if(r.method==='phrase_memory')return via+'Check that the wording and tone fit your context.';
+ if(r.method==='protected_only')return via+'Protected content retained. Please review before use.';
+ return via+'Please check that the translation preserves the original meaning.';
 }
 const tip='Numbers, citations and identifiers are checked during translation.';
-function note(txt=tip,bad=false){$('note').replaceChildren(icon('shield'),txt);$('note').classList.toggle('error',bad)}
+function note(txt=a!=='en'&&b!=='en'?'Translation via English is experimental.':tip,bad=false){$('note').replaceChildren(icon('shield'),txt);$('note').classList.toggle('error',bad)}
 function show(title){$('heading').textContent=title;box.replaceChildren();$('modal').showModal()}
 $('close').onclick=()=>$('modal').close();
 function option(text,fn){const el=document.createElement('button');el.textContent=text;el.onclick=async()=>{$('modal').close();try{await fn()}catch(e){note(e.message,true)}};box.append(el)}
@@ -24,8 +25,6 @@ function stop(){if(speaking)window.speechSynthesis?.cancel();speaking=false;$('l
 function render(){
  for(const [id,n,c] of [['src','From',a],['tgt','To',b]]){
  const t=document.createElement('small');t.textContent=n;$(id).replaceChildren(t,langs[c]||c,icon('down'));$(id).setAttribute('aria-label',n+' '+langs[c])}
- const pivot=result?result.experimental:(a!=='en'&&b!=='en');
- $('route').textContent=result?.method==='phrase_memory'?'Local phrases':result?.method==='native'&&!pivot?'G52 draft':pivot?'Via English · Experimental':'Direct translation';$('route').className=pivot?'warn':'';
  $('count').textContent=documentMode?(file?Math.ceil(file.size/1024)+' KB':'No file'):source.value.length.toLocaleString('en-US')+' / 8,000';
  source.hidden=documentMode;$('drop').hidden=!documentMode;$('paste').hidden=documentMode;
  $('text').setAttribute('aria-pressed',!documentMode);$('doc').setAttribute('aria-pressed',documentMode);
