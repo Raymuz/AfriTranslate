@@ -35,7 +35,7 @@ class Wiring(unittest.TestCase):
                 self.assertEqual(self.c.get(base+key).status_code,200)
             url=base+'v1/translate'
             self.calls.clear()
-            r=self.c.post(url,json=dict(src='fr',tgt='es',text='Bonjour PO-128. $75 [1].'))
+            r=self.c.post(url,json=dict(src='fr',tgt='es',text='Le dossier est prêt PO-128. $75 [1].'))
             self.assertEqual(r.status_code,200,r.text)
             self.assertEqual(self.calls,[('fr','en'),('en','es')])
             self.assertIn('$75 [1]',r.json()['translation'])

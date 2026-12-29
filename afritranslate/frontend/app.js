@@ -7,6 +7,14 @@ function icon(k){const s=document.createElementNS('http://www.w3.org/2000/svg','
 document.querySelectorAll('[data-icon]').forEach(e=>e.prepend(icon(e.dataset.icon)));
 const preview=location.protocol==='file:'||!!window.AF_PREVIEW, box=$('contents'),source=$('source'),out=$('output'),key='afri.transfer.v1';
 let a='en',b='es',langs={},catalog=[],documentMode=false,file=null,result=null,busy=false,speaking=false,access='';
+function feedback(r){
+ const flags=r.qa?.meaning_warnings||[];
+ const prefix=({phrase_memory:'Matched local phrases.',mixed:'Local phrases and G52.',native:r.experimental?'G52 via English.':'G52 translation.',protected_only:'Protected content retained.'})[r.method]||'';
+ if(flags.includes('CHECK_NEGATION'))return 'A negative may have been added or lost. Check the meaning carefully.';
+ if(flags.length)return 'Possible omission, repetition or copied text. Check the meaning before use.';
+ if(r.method==='native'||r.method==='mixed')return prefix+' Draft only. The meaning may be wrong.';
+ return prefix+' '+(r.method==='phrase_memory'?'Check context and formality.':'Meaning has not been verified. Please review.');
+}
 const tip='Numbers, citations and identifiers are checked during translation.';
 function note(txt=tip,bad=false){$('note').replaceChildren(icon('shield'),txt);$('note').classList.toggle('error',bad)}
 function show(title){$('heading').textContent=title;box.replaceChildren();$('modal').showModal()}
@@ -16,8 +24,8 @@ function stop(){if(speaking)window.speechSynthesis?.cancel();speaking=false;$('l
 function render(){
  for(const [id,n,c] of [['src','From',a],['tgt','To',b]]){
  const t=document.createElement('small');t.textContent=n;$(id).replaceChildren(t,langs[c]||c,icon('down'));$(id).setAttribute('aria-label',n+' '+langs[c])}
- const pivot=a!=='en'&&b!=='en';
- $('route').textContent=pivot?'Via English · Experimental':'Direct translation';$('route').className=pivot?'warn':'';
+ const pivot=result?result.experimental:(a!=='en'&&b!=='en');
+ $('route').textContent=result?.method==='phrase_memory'?'Local phrases':result?.method==='native'&&!pivot?'G52 draft':pivot?'Via English · Experimental':'Direct translation';$('route').className=pivot?'warn':'';
  $('count').textContent=documentMode?(file?Math.ceil(file.size/1024)+' KB':'No file'):source.value.length.toLocaleString('en-US')+' / 8,000';
  source.hidden=documentMode;$('drop').hidden=!documentMode;$('paste').hidden=documentMode;
  $('text').setAttribute('aria-pressed',!documentMode);$('doc').setAttribute('aria-pressed',documentMode);
@@ -71,7 +79,7 @@ $('go').onclick=async()=>{
  try{
   result=await post(documentMode?'document':'translate',{src:a,tgt:b,...(documentMode?{filename:file.name,content_base64:await encode(file)}:{text:source.value})});
   out.value=result.translation||'';out.parentElement.dataset.print=out.value;
-  note(result.experimental?'Translated via English. Check both meaning and terminology.':'Automated checks complete. Review the translation before use.')
+  note(feedback(result),!!result.qa?.meaning_warnings?.length)
  }catch(e){note(e.message,true)}finally{busy=false;render()}
 };
 source.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('go').click()};
@@ -89,7 +97,7 @@ $('export').onclick=()=>{show('Export translation');
  if(result.document?.format!=='docx')option('Word document · DOCX',async()=>download(new Blob([binary(await word())]),'docx'));
  option('Print or save as PDF',()=>window.print())};
 $('review').onclick=()=>{show('Translation review');const q=result.qa;
- box.innerText=(result.route||[]).map(c=>langs[c]).join(' → ')+'\n\n'+(q.hard_holds.length?'Check '+q.hard_holds.join(', '):'No blocking issues detected.')+'\n\nReview meaning, fluency, omissions and names.'+(documentMode?' Check OCR and layout against the original.':'')+'\n\n'+q.manual_review_gates.map(t=>t.toLowerCase().replaceAll('_',' ')).join(' · ')+(result.ocr?'\n\nOCR source\n'+result.ocr:'')};
+ box.innerText=(result.route||[]).map(c=>langs[c]).join(' → ')+'\n\n'+(q.hard_holds.length?'Check '+q.hard_holds.join(', '):feedback(result))+(q.meaning_warnings?.length?'\n\n'+q.meaning_warnings.map(t=>t.toLowerCase().replaceAll('_',' ')).join(' · '):'')+'\n\nReview meaning, fluency, omissions and names.'+(documentMode?' Check OCR and layout against the original.':'')+'\n\n'+q.manual_review_gates.map(t=>t.toLowerCase().replaceAll('_',' ')).join(' · ')+(result.ocr?'\n\nOCR source\n'+result.ocr:'')};
 function move(obj,url){if(preview)return note('Workspace transfers are available in the integrated Space.');
  sessionStorage.setItem(key,JSON.stringify({...obj,expires:Date.now()+120000}));location.assign(url)}
 $('send').onclick=()=>{show('Send translation to');box.append('Transfer this result in the current tab. You can review it before submitting.');
